@@ -1,5 +1,7 @@
 # sufan2的wiki站
 
+**注：** 内容和仓库文件均为AI生成。
+
 一个纯静态的个人博客：文章就是 `resources/blogs/articles/` 下的 Markdown 文件，扔进去就出现在列表里。
 Markdown 渲染以**洛谷主站**为准，洛谷那套扩展语法（折叠框、表格合并、Tuack 三线表、代码行号与指定行高亮、KaTeX 宏等）全部实现。
 
