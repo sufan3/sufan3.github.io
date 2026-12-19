@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T13:36:41.518Z",
+  "generatedAt": "2026-12-19T14:07:00.012Z",
   "site": {
     "title": "sufan2的wiki站",
     "subtitle": "",
@@ -21,9 +21,9 @@
     "pageSize": 10
   },
   "stats": {
-    "total": 4,
+    "total": 5,
     "tags": 9,
-    "words": 1581
+    "words": 1731
   },
   "tags": [
     {
@@ -85,6 +85,25 @@
       "words": 397,
       "minutes": 1,
       "pinned": true
+    },
+    {
+      "slug": "自己开的MC服务器/介绍",
+      "path": "resources/blogs/articles/自己开的MC服务器/介绍.md",
+      "file": "自己开的MC服务器/介绍.md",
+      "dir": "自己开的MC服务器",
+      "title": "Update",
+      "date": "2026-12-19T14:06:52.512Z",
+      "dateText": "2026-12-19",
+      "updated": null,
+      "updatedText": "",
+      "year": 2026,
+      "tags": [],
+      "summary": "服务器处于关闭状态 By sufan2 服务器链接： 没有mc启动器，点击下方的折叠框使用PCL Symbio Edition 或者 此处获取美西螈MC启动器，更推荐后者。 注意：服务器使用 littleskin 外置登录，不用 littleskin 登录是进不去服务器的，没有 …",
+      "cover": "",
+      "author": "",
+      "words": 150,
+      "minutes": 1,
+      "pinned": false
     },
     {
       "slug": "luogu-markdown",
