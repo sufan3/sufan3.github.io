@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>页面不存在 · sufan2</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='9' fill='%230e90d2'/></svg>">
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --border: #e3e8ef;
+    --text: #1b2330;
+    --text-2: #4a5568;
+    --text-3: #7b8794;
+    --brand: #0e90d2;
+    --brand-strong: #0a75ad;
+    --brand-soft: rgba(14, 144, 210, 0.10);
+    --shadow-md: 0 6px 24px -8px rgba(16, 24, 40, 0.16);
+    --radius: 16px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", "Noto Sans SC", sans-serif;
+  }
+  html[data-theme="dark"] {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #262d36;
+    --text: #e6edf3;
+    --text-2: #b3bdc9;
+    --text-3: #8b959f;
+    --brand: #4cb3e8;
+    --brand-strong: #7ac9f0;
+    --brand-soft: rgba(76, 179, 232, 0.14);
+    --shadow-md: 0 8px 28px -12px rgba(0, 0, 0, 0.7);
+  }
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #262d36;
+      --text: #e6edf3;
+      --text-2: #b3bdc9;
+      --text-3: #8b959f;
+      --brand: #4cb3e8;
+      --brand-strong: #7ac9f0;
+      --brand-soft: rgba(76, 179, 232, 0.14);
+      --shadow-md: 0 8px 28px -12px rgba(0, 0, 0, 0.7);
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    background:
+      radial-gradient(900px 480px at 15% -10%, var(--brand-soft), transparent 70%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  main { width: 100%; max-width: 620px; text-align: center; }
+
+  .code {
+    margin: 0;
+    font-size: clamp(64px, 16vw, 104px);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -4px;
+    color: var(--brand);
+    opacity: 0.9;
+  }
+
+  h1 {
+    margin: 14px 0 8px;
+    font-size: clamp(20px, 4vw, 24px);
+    letter-spacing: -0.4px;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    color: var(--text-3);
+    font-size: 14.5px;
+    line-height: 1.8;
+  }
+
+  .path {
+    display: inline-block;
+    max-width: 100%;
+    margin: 16px 0 0;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text-2);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    overflow-wrap: anywhere;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 28px;
+  }
+
+  .btn {
+    padding: 10px 18px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: var(--shadow-md);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 550;
+    text-decoration: none;
+    transition: transform 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  }
+  .btn:hover,
+  .btn:focus-visible {
+    transform: translateY(-2px);
+    border-color: var(--brand);
+    color: var(--brand-strong);
+    outline: none;
+  }
+
+  .btn.is-primary {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+  }
+  .btn.is-primary:hover,
+  .btn.is-primary:focus-visible { color: #fff; opacity: 0.92; }
+</style>
+</head>
+<body>
+<main>
+  <p class="code">404</p>
+  <h1>这个地址上没有内容</h1>
+  <p>可能是链接写错了，或者页面已经被移动、删除了。</p>
+  <p class="path" id="req-path"></p>
+
+  <div class="actions">
+    <a class="btn is-primary" data-root-link="" href="/">回入口页</a>
+    <a class="btn" data-root-link="blog/" href="/blog/">去 wiki 站</a>
+    <a class="btn" data-root-link="games/games/2048.html" href="/games/games/2048.html">玩 2048</a>
+  </div>
+</main>
+<script>
+  try {
+    var t = localStorage.getItem('sufan-blog-theme');
+    if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+  } catch (e) {}
+
+  // 404 页在任何深度的地址上都会返回，链接统一从站点根算；
+  // 本地开子目录预览（/github.io_sufan3/…）时把前缀补回去，方便测试。
+  (function () {
+    var seg = location.pathname.split('/')[1] || '';
+    var fix = /^github\.io_sufan/.test(seg) ? '/' + seg + '/' : '/';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-root-link]'), function (a) {
+      a.setAttribute('href', fix + a.getAttribute('data-root-link'));
+    });
+    var el = document.getElementById('req-path');
+    if (el) el.textContent = location.pathname + location.search + location.hash;
+  })();
+</script>
+</body>
+</html>
