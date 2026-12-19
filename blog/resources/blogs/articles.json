@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T14:20:52.534Z",
+  "generatedAt": "2026-12-19T14:26:48.211Z",
   "site": {
     "title": "sufan2的wiki站",
     "subtitle": "",
@@ -21,15 +21,11 @@
     "pageSize": 10
   },
   "stats": {
-    "total": 5,
-    "tags": 11,
-    "words": 1773
+    "total": 4,
+    "tags": 10,
+    "words": 1559
   },
   "tags": [
-    {
-      "name": "测试",
-      "count": 1
-    },
     {
       "name": "分块",
       "count": 1
@@ -159,27 +155,6 @@
       "cover": "",
       "author": "",
       "words": 446,
-      "minutes": 1,
-      "pinned": false
-    },
-    {
-      "slug": "test/tt/cdfsecs",
-      "path": "resources/blogs/articles/test/tt/cdfsecs.md",
-      "file": "test/tt/cdfsecs.md",
-      "dir": "test/tt",
-      "title": "嵌套目录测试",
-      "date": "2026-12-10T01:00:00.000Z",
-      "dateText": "2026-12-10",
-      "updated": null,
-      "updatedText": "",
-      "year": 2026,
-      "tags": [
-        "测试"
-      ],
-      "summary": "用来确认构建脚本能递归扫描任意深度的子目录，而不是只看第一层。",
-      "cover": "",
-      "author": "",
-      "words": 214,
       "minutes": 1,
       "pinned": false
     }
