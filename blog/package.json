@@ -1,0 +1,14 @@
+{
+  "name": "sufan-blog",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Personal blog powered by Markdown files, with Luogu-compatible rendering.",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build-index.mjs",
+    "dev": "node tools/serve.mjs",
+    "start": "node tools/build-index.mjs && node tools/serve.mjs"
+  },
+  "keywords": ["blog", "markdown", "luogu", "github-pages"],
+  "license": "MIT"
+}

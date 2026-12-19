@@ -1,0 +1,12 @@
+# 本地依赖与调试脚本（仅用于构建期临时安装，不需要提交）
+.deps/
+node_modules/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+
+# 构建产物不忽略：resources/blogs/articles.json 需要提交，GitHub Pages 才能读到

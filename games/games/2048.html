@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2048 · 小游戏</title>
+<meta name="description" content="网页版 2048，支持键盘、触摸滑动、撤销与最高分记录。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23edc22e'/></svg>">
+<style>
+  :root {
+    --gap: clamp(8px, 2.4vmin, 13px);
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --border: #e3e8ef;
+    --text: #1b2330;
+    --text-2: #4a5568;
+    --text-3: #7b8794;
+    --brand: #0e90d2;
+    --brand-soft: rgba(14, 144, 210, 0.10);
+    --board: #e3e9f1;
+    --cell: #edf1f6;
+    --overlay-bg: rgba(255, 255, 255, 0.88);
+    --shadow-lg: 0 20px 48px -18px rgba(16, 24, 40, 0.28);
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", "Noto Sans SC", sans-serif;
+  }
+  html[data-theme="dark"] {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #262d36;
+    --text: #e6edf3;
+    --text-2: #b3bdc9;
+    --text-3: #8b959f;
+    --brand: #4cb3e8;
+    --brand-soft: rgba(76, 179, 232, 0.14);
+    --board: #1b2330;
+    --cell: #232c38;
+    --overlay-bg: rgba(13, 17, 23, 0.86);
+    --shadow-lg: 0 24px 56px -22px rgba(0, 0, 0, 0.8);
+  }
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #262d36;
+      --text: #e6edf3;
+      --text-2: #b3bdc9;
+      --text-3: #8b959f;
+      --brand: #4cb3e8;
+      --brand-soft: rgba(76, 179, 232, 0.14);
+      --board: #1b2330;
+      --cell: #232c38;
+      --overlay-bg: rgba(13, 17, 23, 0.86);
+      --shadow-lg: 0 24px 56px -22px rgba(0, 0, 0, 0.8);
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px 40px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app { width: min(92vw, 420px); }
+
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .back {
+    font-size: 13.5px;
+    color: var(--text-3);
+    text-decoration: none;
+  }
+  .back:hover { color: var(--brand); }
+
+  .scores { display: flex; gap: 8px; }
+
+  .score {
+    min-width: 74px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  .score span {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.4px;
+    color: var(--text-3);
+    margin-bottom: 2px;
+  }
+
+  .score b { font-size: 17px; font-variant-numeric: tabular-nums; }
+
+  .title-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 30px;
+    letter-spacing: -0.8px;
+    line-height: 1.1;
+  }
+
+  .acts { display: flex; gap: 8px; }
+
+  button {
+    font: inherit;
+    font-size: 13.5px;
+    padding: 7px 14px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-2);
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  }
+
+  button:hover:not(:disabled) { border-color: var(--brand); color: var(--brand); }
+  button:active:not(:disabled) { transform: scale(0.97); }
+  button:disabled { opacity: 0.45; cursor: default; }
+
+  button.primary {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+  }
+  button.primary:hover { background: var(--brand); color: #fff; filter: brightness(1.08); }
+
+  .hint {
+    margin: 0 0 14px;
+    font-size: 12.5px;
+    color: var(--text-3);
+  }
+
+  .board {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    padding: var(--gap);
+    background: var(--board);
+    border-radius: 18px;
+    box-shadow: var(--shadow-lg);
+    touch-action: none;
+    user-select: none;
+  }
+
+  .grid {
+    position: absolute;
+    inset: var(--gap);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: var(--gap);
+  }
+
+  .cell { background: var(--cell); border-radius: 9px; }
+
+  .tiles { position: absolute; inset: 0; pointer-events: none; }
+
+  .tile {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    transition: transform 0.1s ease-out, opacity 0.1s ease-out;
+    will-change: transform;
+  }
+
+  .tile .inner { display: block; line-height: 1; }
+
+  @keyframes tile-appear {
+    from { transform: scale(0.15); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+  }
+  @keyframes tile-pop {
+    0%   { transform: scale(1); }
+    45%  { transform: scale(1.18); }
+    100% { transform: scale(1); }
+  }
+
+  .tile.is-new .inner { animation: tile-appear 0.16s ease-out; }
+  .tile.is-merged .inner { animation: tile-pop 0.18s ease-out; }
+  .tile.is-dying { opacity: 0; }
+
+  .tile.t2    { background: #eee4da; color: #776e65; }
+  .tile.t4    { background: #ede0c8; color: #776e65; }
+  .tile.t8    { background: #f2b179; color: #fff; }
+  .tile.t16   { background: #f59563; color: #fff; }
+  .tile.t32   { background: #f67c5f; color: #fff; }
+  .tile.t64   { background: #f65e3b; color: #fff; }
+  .tile.t128  { background: #edcf72; color: #fff; }
+  .tile.t256  { background: #edcc61; color: #fff; }
+  .tile.t512  { background: #edc850; color: #fff; }
+  .tile.t1024 { background: #edc53f; color: #fff; }
+  .tile.t2048 { background: #edc22e; color: #fff; box-shadow: 0 0 22px rgba(237, 194, 46, 0.55); }
+  .tile.tsuper { background: #3c3a32; color: #fff; }
+
+  .overlay {
+    position: absolute;
+    inset: 0;
+    border-radius: 18px;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 14px;
+    background: var(--overlay-bg);
+    backdrop-filter: blur(3px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.18s ease, visibility 0.18s ease;
+  }
+
+  .overlay.show { opacity: 1; visibility: visible; }
+
+  .overlay p {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+
+  .overlay button { padding: 9px 20px; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <a class="back" href="../index.html">← 小游戏</a>
+    <div class="scores">
+      <div class="score"><span>分数</span><b id="score">0</b></div>
+      <div class="score"><span>最高</span><b id="best">0</b></div>
+    </div>
+  </div>
+
+  <div class="title-row">
+    <h1>2048</h1>
+    <div class="acts">
+      <button id="undo" type="button" disabled>撤销</button>
+      <button id="restart" type="button" class="primary">新游戏</button>
+    </div>
+  </div>
+
+  <p class="hint">方向键 / WASD 移动，手机直接滑动</p>
+
+  <div class="board" id="board">
+    <div class="grid" id="grid"></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="overlay" id="overlay">
+      <p id="overlay-text"></p>
+      <button id="overlay-btn" type="button" class="primary">再来一局</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+var SIZE = 4;
+var VEC = { up: [-1, 0], down: [1, 0], left: [0, -1], right: [0, 1] };
+var KEYMAP = {
+  ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down',
+  a: 'left', d: 'right', w: 'up', s: 'down',
+  A: 'left', D: 'right', W: 'up', S: 'down'
+};
+var BEST_KEY = 'sufan-2048-best';
+
+var grid = [];
+var tiles = [];
+var score = 0;
+var best = 0;
+var over = false;
+var won = false;
+var keepPlaying = false;
+var prevState = null;
+var uid = 0;
+var dom = null;
+var gapSize = 12;
+var overlayAction = null;
+
+function emptyGrid() {
+  var g = [];
+  for (var r = 0; r < SIZE; r++) {
+    g.push([null, null, null, null]);
+  }
+  return g;
+}
+
+function inB(r, c) {
+  return r >= 0 && r < SIZE && c >= 0 && c < SIZE;
+}
+
+function newTile(v, r, c) {
+  return {
+    id: ++uid, v: v, r: r, c: c,
+    el: null, mergedThisMove: false, justMerged: false, isNew: false, dead: false
+  };
+}
+
+function valClass(v) {
+  return v <= 2048 ? 't' + v : 'tsuper';
+}
+
+function emptyCells() {
+  var out = [];
+  for (var r = 0; r < SIZE; r++) {
+    for (var c = 0; c < SIZE; c++) {
+      if (!grid[r][c]) out.push([r, c]);
+    }
+  }
+  return out;
+}
+
+function addRandom() {
+  var cells = emptyCells();
+  if (!cells.length) return null;
+  var pick = cells[Math.floor(Math.random() * cells.length)];
+  var t = newTile(Math.random() < 0.9 ? 2 : 4, pick[0], pick[1]);
+  t.isNew = true;
+  grid[t.r][t.c] = t;
+  tiles.push(t);
+  return t;
+}
+
+function newGame() {
+  grid = emptyGrid();
+  tiles = [];
+  score = 0;
+  over = false;
+  won = false;
+  keepPlaying = false;
+  prevState = null;
+  uid = 0;
+  addRandom();
+  addRandom();
+  refresh();
+}
+
+function refresh() {
+  if (!dom) return;
+  dom.tiles.innerHTML = '';
+  for (var i = 0; i < tiles.length; i++) {
+    tiles[i].el = null;
+    tiles[i].isNew = true;
+  }
+  render();
+  updateHud();
+}
+
+function snapshot() {
+  var vals = [];
+  for (var r = 0; r < SIZE; r++) {
+    var row = [];
+    for (var c = 0; c < SIZE; c++) {
+      row.push(grid[r][c] ? grid[r][c].v : 0);
+    }
+    vals.push(row);
+  }
+  return { vals: vals, score: score, over: over, won: won, keepPlaying: keepPlaying };
+}
+
+function restore(s) {
+  grid = emptyGrid();
+  tiles = [];
+  score = s.score;
+  over = s.over;
+  won = s.won;
+  keepPlaying = s.keepPlaying;
+  for (var r = 0; r < SIZE; r++) {
+    for (var c = 0; c < SIZE; c++) {
+      var v = s.vals[r][c];
+      if (!v) continue;
+      var t = newTile(v, r, c);
+      grid[r][c] = t;
+      tiles.push(t);
+    }
+  }
+  refresh();
+}
+
+function undo() {
+  if (!prevState) return;
+  var s = prevState;
+  prevState = null;
+  restore(s);
+}
+
+function canMove() {
+  for (var r = 0; r < SIZE; r++) {
+    for (var c = 0; c < SIZE; c++) {
+      var t = grid[r][c];
+      if (!t) return true;
+      if (c + 1 < SIZE && grid[r][c + 1] && grid[r][c + 1].v === t.v) return true;
+      if (r + 1 < SIZE && grid[r + 1][c] && grid[r + 1][c].v === t.v) return true;
+    }
+  }
+  return false;
+}
+
+function move(dir) {
+  var vec = VEC[dir];
+  if (!vec) return false;
+  if (over || (won && !keepPlaying)) return false;
+
+  var dr = vec[0];
+  var dc = vec[1];
+  var prev = snapshot();
+  var i;
+
+  for (i = 0; i < tiles.length; i++) {
+    tiles[i].mergedThisMove = false;
+    tiles[i].justMerged = false;
+  }
+
+  var order = [0, 1, 2, 3];
+  var rows = dr > 0 ? order.slice().reverse() : order;
+  var cols = dc > 0 ? order.slice().reverse() : order;
+  var dying = [];
+  var moved = false;
+
+  for (var ri = 0; ri < SIZE; ri++) {
+    for (var ci = 0; ci < SIZE; ci++) {
+      var r = rows[ri];
+      var c = cols[ci];
+      var t = grid[r][c];
+      if (!t) continue;
+
+      var nr = r + dr;
+      var nc = c + dc;
+      var lr = r;
+      var lc = c;
+      while (inB(nr, nc) && !grid[nr][nc]) {
+        lr = nr;
+        lc = nc;
+        nr += dr;
+        nc += dc;
+      }
+
+      var into = null;
+      if (inB(nr, nc)) {
+        var b = grid[nr][nc];
+        if (b && b.v === t.v && !b.mergedThisMove) into = b;
+      }
+
+      if (into) {
+        grid[r][c] = null;
+        t.r = nr;
+        t.c = nc;
+        t.dead = true;
+        into.v = t.v * 2;
+        into.mergedThisMove = true;
+        into.justMerged = true;
+        score += into.v;
+        if (into.v >= 2048) won = true;
+        dying.push(t);
+        moved = true;
+      } else if (lr !== r || lc !== c) {
+        grid[r][c] = null;
+        grid[lr][lc] = t;
+        t.r = lr;
+        t.c = lc;
+        moved = true;
+      }
+    }
+  }
+
+  if (!moved) return false;
+
+  prevState = prev;
+  tiles = tiles.filter(function (t) { return !t.dead; });
+  addRandom();
+  if (!canMove()) over = true;
+  render(dying);
+  updateHud();
+  return true;
+}
+
+function measure() {
+  var w = dom.board.clientWidth;
+  var gap = gapSize;
+  return { size: (w - gap * (SIZE + 1)) / SIZE, gap: gap };
+}
+
+function place(t, size, gap, el) {
+  var x = gap + t.c * (size + gap);
+  var y = gap + t.r * (size + gap);
+  el.style.width = size + 'px';
+  el.style.height = size + 'px';
+  el.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+  el.style.borderRadius = Math.max(6, Math.round(size * 0.13)) + 'px';
+  var digits = String(t.v).length;
+  var f = digits <= 2 ? 0.44 : digits === 3 ? 0.36 : digits === 4 ? 0.28 : 0.22;
+  el.style.fontSize = size * f + 'px';
+  el.style.zIndex = String(10 + t.id);
+  el.querySelector('.inner').textContent = String(t.v);
+}
+
+function render(dying) {
+  if (!dom) return;
+  var m = measure();
+  var size = m.size;
+  var gap = m.gap;
+
+  for (var i = 0; i < tiles.length; i++) {
+    var t = tiles[i];
+    var el = t.el;
+    if (!el) {
+      el = document.createElement('div');
+      el.appendChild(document.createElement('span'));
+      el.firstChild.className = 'inner';
+      dom.tiles.appendChild(el);
+      t.el = el;
+      t.fresh = true;
+    }
+    el.className = 'tile ' + valClass(t.v);
+    place(t, size, gap, el);
+    if (t.fresh) {
+      t.fresh = false;
+      el.classList.add('is-new');
+    }
+    if (t.justMerged) {
+      t.justMerged = false;
+      void el.offsetWidth;
+      el.classList.add('is-merged');
+    }
+  }
+
+  if (!dying) return;
+  for (var j = 0; j < dying.length; j++) {
+    var d = dying[j];
+    var del = d.el;
+    if (!del) continue;
+    d.el = null;
+    del.style.width = size + 'px';
+    del.style.height = size + 'px';
+    var dx = gap + d.c * (size + gap);
+    var dy = gap + d.r * (size + gap);
+    del.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    del.style.zIndex = '999';
+    del.classList.add('is-dying');
+    (function (node) {
+      setTimeout(function () { node.remove(); }, 150);
+    })(del);
+  }
+}
+
+function showOverlay(text, label, action) {
+  if (!dom) return;
+  dom.overlayText.textContent = text;
+  dom.overlayBtn.textContent = label;
+  overlayAction = action;
+  dom.overlay.classList.add('show');
+}
+
+function hideOverlay() {
+  if (!dom) return;
+  dom.overlay.classList.remove('show');
+  overlayAction = null;
+}
+
+function updateHud() {
+  if (!dom) return;
+  dom.score.textContent = String(score);
+  if (score > best) {
+    best = score;
+    try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) {}
+  }
+  dom.best.textContent = String(best);
+  dom.undoBtn.disabled = !prevState;
+
+  if (won && !keepPlaying) {
+    showOverlay('拿到 2048 了 🎉', '继续玩', function () {
+      keepPlaying = true;
+      hideOverlay();
+    });
+  } else if (over) {
+    showOverlay('没有能走的方向了', '再来一局', function () { newGame(); });
+  } else {
+    hideOverlay();
+  }
+}
+
+function bindKeys() {
+  window.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    var dir = KEYMAP[e.key];
+    if (!dir) return;
+    e.preventDefault();
+    move(dir);
+  });
+}
+
+function bindTouch() {
+  var sx = 0;
+  var sy = 0;
+  var active = false;
+  var board = dom.board;
+
+  board.addEventListener('touchstart', function (e) {
+    if (e.touches.length !== 1) { active = false; return; }
+    active = true;
+    sx = e.touches[0].clientX;
+    sy = e.touches[0].clientY;
+  }, { passive: true });
+
+  board.addEventListener('touchend', function (e) {
+    if (!active) return;
+    active = false;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - sx;
+    var dy = t.clientY - sy;
+    var ax = Math.abs(dx);
+    var ay = Math.abs(dy);
+    if (Math.max(ax, ay) < 24) return;
+    if (ax > ay) move(dx > 0 ? 'right' : 'left');
+    else move(dy > 0 ? 'down' : 'up');
+  }, { passive: true });
+}
+
+function init() {
+  dom = {
+    board: document.getElementById('board'),
+    grid: document.getElementById('grid'),
+    tiles: document.getElementById('tiles'),
+    score: document.getElementById('score'),
+    best: document.getElementById('best'),
+    undoBtn: document.getElementById('undo'),
+    restartBtn: document.getElementById('restart'),
+    overlay: document.getElementById('overlay'),
+    overlayText: document.getElementById('overlay-text'),
+    overlayBtn: document.getElementById('overlay-btn')
+  };
+
+  for (var i = 0; i < SIZE * SIZE; i++) {
+    var cell = document.createElement('div');
+    cell.className = 'cell';
+    dom.grid.appendChild(cell);
+  }
+
+  gapSize = parseFloat(getComputedStyle(dom.board).getPropertyValue('--gap')) || 12;
+  try { best = Number(localStorage.getItem(BEST_KEY)) || 0; } catch (e) { best = 0; }
+
+  dom.undoBtn.addEventListener('click', undo);
+  dom.restartBtn.addEventListener('click', newGame);
+  dom.overlayBtn.addEventListener('click', function () {
+    if (overlayAction) overlayAction();
+  });
+
+  bindKeys();
+  bindTouch();
+  window.addEventListener('resize', function () { render(); });
+
+  newGame();
+}
+
+try {
+  var savedTheme = localStorage.getItem('sufan-blog-theme');
+  if (savedTheme === 'dark' || savedTheme === 'light') {
+    document.documentElement.dataset.theme = savedTheme;
+  }
+} catch (e) {}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

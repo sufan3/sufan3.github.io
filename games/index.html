@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小游戏 · sufan2</title>
+<meta name="description" content="sufan2 的小游戏站，随手玩两把。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='9' fill='%2352a95a'/></svg>">
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --border: #e3e8ef;
+    --text: #1b2330;
+    --text-2: #4a5568;
+    --text-3: #7b8794;
+    --brand: #0e90d2;
+    --brand-soft: rgba(14, 144, 210, 0.10);
+    --accent: #52a95a;
+    --accent-soft: rgba(82, 169, 90, 0.12);
+    --shadow-md: 0 6px 24px -8px rgba(16, 24, 40, 0.16);
+    --shadow-lg: 0 20px 48px -18px rgba(16, 24, 40, 0.28);
+    --radius: 16px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", "Noto Sans SC", sans-serif;
+  }
+  html[data-theme="dark"] {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #262d36;
+    --text: #e6edf3;
+    --text-2: #b3bdc9;
+    --text-3: #8b959f;
+    --brand: #4cb3e8;
+    --brand-soft: rgba(76, 179, 232, 0.14);
+    --accent: #6cc576;
+    --accent-soft: rgba(108, 197, 118, 0.14);
+    --shadow-md: 0 8px 28px -12px rgba(0, 0, 0, 0.7);
+    --shadow-lg: 0 24px 56px -22px rgba(0, 0, 0, 0.8);
+  }
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #262d36;
+      --text: #e6edf3;
+      --text-2: #b3bdc9;
+      --text-3: #8b959f;
+      --brand: #4cb3e8;
+      --brand-soft: rgba(76, 179, 232, 0.14);
+      --accent: #6cc576;
+      --accent-soft: rgba(108, 197, 118, 0.14);
+      --shadow-md: 0 8px 28px -12px rgba(0, 0, 0, 0.7);
+      --shadow-lg: 0 24px 56px -22px rgba(0, 0, 0, 0.8);
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 40px 20px 60px;
+    background:
+      radial-gradient(900px 460px at 85% -8%, var(--accent-soft), transparent 70%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  main { max-width: 760px; margin: 0 auto; }
+
+  .top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13.5px;
+    margin-bottom: 28px;
+  }
+
+  .top a { color: var(--text-3); text-decoration: none; }
+  .top a:hover { color: var(--brand); }
+
+  .head h1 {
+    margin: 0 0 8px;
+    font-size: clamp(26px, 5vw, 34px);
+    letter-spacing: -0.6px;
+  }
+
+  .head p { margin: 0 0 26px; color: var(--text-3); font-size: 15px; }
+
+  .list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+  }
+
+  .item {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  }
+
+  .item:hover,
+  .item:focus-visible {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+    box-shadow: var(--shadow-lg);
+    outline: none;
+  }
+
+  .thumb {
+    height: 96px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 27px;
+    letter-spacing: 1px;
+    color: #fff;
+    background: linear-gradient(135deg, #f6b26b, #edc22e);
+  }
+
+  .item h2 { margin: 0; font-size: 16px; font-weight: 650; letter-spacing: -0.2px; }
+
+  .item p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--text-3); }
+
+  .empty {
+    padding: 28px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    color: var(--text-3);
+    font-size: 14px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a href="../index.html">← sufan2</a></div>
+
+  <div class="head">
+    <h1>小游戏</h1>
+    <p>随手玩两把，不用登录，不弹广告。</p>
+  </div>
+
+  <div class="list">
+    <a class="item" href="games/2048.html">
+      <span class="thumb">2048</span>
+      <h2>2048</h2>
+      <p>方向键或滑动合并数字，凑出 2048。支持撤销和最高分记录。</p>
+    </a>
+  </div>
+</main>
+<script>
+  try {
+    var t = localStorage.getItem('sufan-blog-theme');
+    if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+</body>
+</html>

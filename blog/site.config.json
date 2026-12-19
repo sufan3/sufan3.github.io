@@ -1,0 +1,14 @@
+{
+  "title": "sufan2的wiki站",
+  "author": "苏凡",
+  "avatar": "",
+  "url": "https://sufan2.com",
+  "since": "2024",
+  "links": [
+    { "label": "洛谷", "href": "https://www.luogu.com.cn/user/1" },
+    { "label": "GitHub", "href": "https://github.com/" }
+  ],
+  "articlesDir": "resources/blogs/articles",
+  "indexFile": "resources/blogs/articles.json",
+  "pageSize": 10
+}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>文章 · %SITE%</title>
+  <meta name="theme-color" content="#0e90d2">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='%230e90d2'/%3E%3Ccircle cx='50' cy='50' r='18' fill='%23ffffff'/%3E%3C/svg%3E">
+
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="assets/vendor/highlight/github.min.css" id="hljs-theme">
+  <link rel="stylesheet" href="assets/css/blog.css">
+
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('sufan-blog-theme');
+        if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+        var link = document.getElementById('hljs-theme');
+        if (link && t === 'dark') link.setAttribute('href', 'assets/vendor/highlight/github-dark.min.css');
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body data-page="post">
+  <div id="read-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span data-site-title>%SITE%</span>
+      </a>
+      <button id="sidebar-toggle" class="icon-btn sidebar-toggle" type="button"
+              aria-label="打开文章目录" aria-controls="doc-sidebar" aria-expanded="false">☰</button>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="index.html" class="is-active">文章</a>
+        <a href="archive.html">归档</a>
+      </nav>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换主题">☾</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap doc-shell has-toc">
+      <aside class="doc-sidebar" id="doc-sidebar" aria-label="全部文章"></aside>
+      <div id="app">
+        <div class="loading">正在加载文章…</div>
+      </div>
+      <aside class="post-aside" id="toc" aria-label="文章目录"></aside>
+    </div>
+  </main>
+
+  <div class="sidebar-mask" id="sidebar-mask" aria-hidden="true"></div>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>© <span id="footer-since">2024</span>–<span id="footer-year">2026</span>
+        <span data-site-title>%SITE%</span> · 由 Markdown 驱动</p>
+      <div class="footer-links" id="footer-links"></div>
+    </div>
+  </footer>
+
+  <script src="assets/vendor/marked/marked.umd.js"></script>
+  <script src="assets/vendor/katex/katex.min.js"></script>
+  <script src="assets/vendor/highlight/highlight.min.js"></script>
+  <script src="assets/vendor/highlight/delphi.min.js"></script>
+  <script src="assets/js/luogu-markdown.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+{
+  "generatedAt": "2026-12-19T12:12:16.469Z",
+  "site": {
+    "title": "sufan2的wiki站",
+    "subtitle": "",
+    "description": "",
+    "author": "苏凡",
+    "avatar": "",
+    "url": "https://sufan2.com",
+    "since": "2024",
+    "links": [
+      {
+        "label": "洛谷",
+        "href": "https://www.luogu.com.cn/user/1"
+      },
+      {
+        "label": "GitHub",
+        "href": "https://github.com/"
+      }
+    ],
+    "pageSize": 10
+  },
+  "stats": {
+    "total": 4,
+    "tags": 9,
+    "words": 1581
+  },
+  "tags": [
+    {
+      "name": "测试",
+      "count": 1
+    },
+    {
+      "name": "分块",
+      "count": 1
+    },
+    {
+      "name": "建站",
+      "count": 1
+    },
+    {
+      "name": "洛谷",
+      "count": 1
+    },
+    {
+      "name": "排版",
+      "count": 1
+    },
+    {
+      "name": "数据结构",
+      "count": 1
+    },
+    {
+      "name": "算法",
+      "count": 1
+    },
+    {
+      "name": "随笔",
+      "count": 1
+    },
+    {
+      "name": "Markdown",
+      "count": 1
+    }
+  ],
+  "articles": [
+    {
+      "slug": "hello-world",
+      "path": "resources/blogs/articles/hello-world.md",
+      "file": "hello-world.md",
+      "dir": "",
+      "title": "你好，世界",
+      "date": "2026-12-19T13:40:00.000Z",
+      "dateText": "2026-12-19",
+      "updated": null,
+      "updatedText": "",
+      "year": 2026,
+      "tags": [
+        "随笔",
+        "建站"
+      ],
+      "summary": "一个只用 Markdown 文件就能维护的个人博客，丢一个 .md 进去，刷新就有新文章。",
+      "cover": "",
+      "author": "",
+      "words": 397,
+      "minutes": 1,
+      "pinned": true
+    },
+    {
+      "slug": "luogu-markdown",
+      "path": "resources/blogs/articles/luogu-markdown.md",
+      "file": "luogu-markdown.md",
+      "dir": "",
+      "title": "洛谷 Markdown 全语法演示",
+      "date": "2026-12-18T14:10:00.000Z",
+      "dateText": "2026-12-18",
+      "updated": null,
+      "updatedText": "",
+      "year": 2026,
+      "tags": [
+        "洛谷",
+        "Markdown",
+        "排版"
+      ],
+      "summary": "把洛谷主站的扩展语法在本站跑一遍：折叠框、表格合并、Tuack 表、居中与居右、代码行号与指定行高亮、KaTeX 宏定义。",
+      "cover": "",
+      "author": "",
+      "words": 524,
+      "minutes": 1,
+      "pinned": false
+    },
+    {
+      "slug": "algo/sqrt-decomposition",
+      "path": "resources/blogs/articles/algo/sqrt-decomposition.md",
+      "file": "algo/sqrt-decomposition.md",
+      "dir": "algo",
+      "title": "分块入门：从区间求和到区间加",
+      "date": "2026-12-15T12:30:00.000Z",
+      "dateText": "2026-12-15",
+      "updated": null,
+      "updatedText": "",
+      "year": 2026,
+      "tags": [
+        "算法",
+        "数据结构",
+        "分块"
+      ],
+      "summary": "分块是最朴素也最好写的「根号数据结构」，适合在考场上快速拿到部分分，也适合用来理解更复杂的数据结构。",
+      "cover": "",
+      "author": "",
+      "words": 446,
+      "minutes": 1,
+      "pinned": false
+    },
+    {
+      "slug": "test/tt/cdfsecs",
+      "path": "resources/blogs/articles/test/tt/cdfsecs.md",
+      "file": "test/tt/cdfsecs.md",
+      "dir": "test/tt",
+      "title": "嵌套目录测试",
+      "date": "2026-12-10T01:00:00.000Z",
+      "dateText": "2026-12-10",
+      "updated": null,
+      "updatedText": "",
+      "year": 2026,
+      "tags": [
+        "测试"
+      ],
+      "summary": "用来确认构建脚本能递归扫描任意深度的子目录，而不是只看第一层。",
+      "cover": "",
+      "author": "",
+      "words": 214,
+      "minutes": 1,
+      "pinned": false
+    }
+  ]
+}
