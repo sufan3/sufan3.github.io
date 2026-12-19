@@ -715,7 +715,7 @@
 
     return {
       html: html,
-      toc: state.toc.filter(function (item) { return item.depth >= 2 && item.depth <= 4; }),
+      toc: state.toc.filter(function (item) { return item.depth >= 1 && item.depth <= 4; }),
       macros: macros
     };
   }

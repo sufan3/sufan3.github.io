@@ -952,6 +952,7 @@ body[data-page="post"] .site-header { position: sticky; }
   color: var(--brand);
   font-weight: 600;
 }
+.toc-depth-1 a { padding-left: 0; font-weight: 600; color: var(--text-2); }
 .toc-depth-2 a { padding-left: 10px; }
 .toc-depth-3 a { padding-left: 22px; font-size: 13px; }
 .toc-depth-4 a { padding-left: 34px; font-size: 12.5px; color: var(--text-3); }
