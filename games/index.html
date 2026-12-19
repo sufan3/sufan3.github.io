@@ -75,12 +75,20 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: 13.5px;
-    margin-bottom: 28px;
+    font-size: 16.5px;
+    margin-bottom: 26px;
   }
 
-  .top a { color: var(--text-3); text-decoration: none; }
+  .top a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-3);
+    font-weight: 550;
+    text-decoration: none;
+  }
   .top a:hover { color: var(--brand); }
+  .top-arrow { font-size: 22px; line-height: 1; }
 
   .head h1 {
     margin: 0 0 8px;
@@ -146,7 +154,7 @@
 </head>
 <body>
 <main>
-  <div class="top"><a href="../index.html">← sufan2</a></div>
+  <div class="top"><a href="../index.html"><span class="top-arrow" aria-hidden="true">←</span>sufan2</a></div>
 
   <div class="head">
     <h1>小游戏</h1>

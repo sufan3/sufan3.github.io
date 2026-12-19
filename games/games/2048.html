@@ -84,11 +84,16 @@
   }
 
   .back {
-    font-size: 13.5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16.5px;
+    font-weight: 550;
     color: var(--text-3);
     text-decoration: none;
   }
   .back:hover { color: var(--brand); }
+  .back-arrow { font-size: 22px; line-height: 1; }
 
   .scores { display: flex; gap: 8px; }
 
@@ -337,7 +342,7 @@
 <body>
 <div class="app">
   <div class="top">
-    <a class="back" href="../index.html">← 小游戏</a>
+    <a class="back" href="../index.html"><span class="back-arrow" aria-hidden="true">←</span>小游戏</a>
     <div class="scores">
       <div class="score"><span>分数</span><b id="score">0</b></div>
       <div class="score"><span>最高</span><b id="best">0</b></div>
