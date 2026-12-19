@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T14:26:48.211Z",
+  "generatedAt": "2026-12-19T14:27:18.052Z",
   "site": {
     "title": "sufan2的wiki站",
     "subtitle": "",
@@ -21,15 +21,11 @@
     "pageSize": 10
   },
   "stats": {
-    "total": 4,
-    "tags": 10,
-    "words": 1559
+    "total": 3,
+    "tags": 7,
+    "words": 1113
   },
   "tags": [
-    {
-      "name": "分块",
-      "count": 1
-    },
     {
       "name": "服务器",
       "count": 1
@@ -44,14 +40,6 @@
     },
     {
       "name": "排版",
-      "count": 1
-    },
-    {
-      "name": "数据结构",
-      "count": 1
-    },
-    {
-      "name": "算法",
       "count": 1
     },
     {
@@ -132,29 +120,6 @@
       "cover": "",
       "author": "",
       "words": 524,
-      "minutes": 1,
-      "pinned": false
-    },
-    {
-      "slug": "algo/sqrt-decomposition",
-      "path": "resources/blogs/articles/algo/sqrt-decomposition.md",
-      "file": "algo/sqrt-decomposition.md",
-      "dir": "algo",
-      "title": "分块入门：从区间求和到区间加",
-      "date": "2026-12-15T12:30:00.000Z",
-      "dateText": "2026-12-15",
-      "updated": null,
-      "updatedText": "",
-      "year": 2026,
-      "tags": [
-        "算法",
-        "数据结构",
-        "分块"
-      ],
-      "summary": "分块是最朴素也最好写的「根号数据结构」，适合在考场上快速拿到部分分，也适合用来理解更复杂的数据结构。",
-      "cover": "",
-      "author": "",
-      "words": 446,
       "minutes": 1,
       "pinned": false
     }
