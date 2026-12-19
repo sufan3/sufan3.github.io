@@ -6,6 +6,7 @@
   'use strict';
 
   var INDEX_URL = 'resources/blogs/articles.json';
+  var SEARCH_URL = 'resources/blogs/search.json';
   var THEME_KEY = 'sufan-blog-theme';
   var HLJS_THEME = {
     light: 'assets/vendor/highlight/github.min.css',
@@ -14,7 +15,10 @@
 
   var store = {
     index: null,
-    listLimit: 0
+    listLimit: 0,
+    searchText: null,     // { slug: 正文纯文本 }
+    searchPromise: null,
+    toastTimer: null
   };
 
   /* ------------------------------------------------------------------ */
@@ -43,6 +47,45 @@
 
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  /* 右下角轻提示 */
+  function toast(message) {
+    var el = document.getElementById('site-toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'site-toast';
+      el.className = 'site-toast';
+      el.setAttribute('role', 'status');
+      document.body.appendChild(el);
+    }
+    el.textContent = message;
+    el.classList.add('is-visible');
+    clearTimeout(store.toastTimer);
+    store.toastTimer = setTimeout(function () { el.classList.remove('is-visible'); }, 1800);
+  }
+
+  /* 复制文本，返回 Promise<boolean> */
+  function copyText(text) {
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (err) {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(
+        function () { return true; },
+        function () { return fallback(); }
+      );
+    }
+    return Promise.resolve(fallback());
+  }
 
   /* ------------------------------------------------------------------ */
   /* 主题                                                                */
@@ -91,6 +134,46 @@
       });
   }
 
+  /* 全文搜索索引：只在用户真的输入时才下载 */
+  function loadSearch() {
+    if (store.searchText) return Promise.resolve(store.searchText);
+    if (store.searchPromise) return store.searchPromise;
+    store.searchPromise = fetch(SEARCH_URL, { cache: 'no-cache' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        var map = Object.create(null);
+        (data.docs || []).forEach(function (doc) {
+          if (doc && doc.slug) map[doc.slug] = String(doc.text || '');
+        });
+        store.searchText = map;
+        return map;
+      })
+      .catch(function () {
+        store.searchText = Object.create(null);
+        return store.searchText;
+      });
+    return store.searchPromise;
+  }
+
+  /** 在正文里找关键词，返回带上下文的片段；没命中返回 null */
+  function bodySnippet(a, q) {
+    if (!q || !store.searchText) return null;
+    var text = store.searchText[a.slug];
+    if (!text) return null;
+    var i = text.toLowerCase().indexOf(q);
+    if (i < 0) return null;
+    var start = Math.max(0, i - 28);
+    var end = Math.min(text.length, i + q.length + 56);
+    return {
+      before: (start > 0 ? '…' : '') + text.slice(start, i),
+      hit: text.slice(i, i + q.length),
+      after: text.slice(i + q.length, end) + (end < text.length ? '…' : '')
+    };
+  }
+
   function renderFatal(target, message, detail) {
     target.innerHTML =
       '<div class="empty-state">' +
@@ -131,10 +214,14 @@
     return html;
   }
 
-  function postCard(a, featured) {
+  function postCard(a, featured, snippet) {
     var tags = a.tags.map(function (t) {
       return '<span class="tag">' + esc(t) + '</span>';
     }).join('');
+    var hitHtml = snippet
+      ? '<p class="post-card-hit"><span class="post-card-hit-label">正文命中</span>' +
+        esc(snippet.before) + '<mark>' + esc(snippet.hit) + '</mark>' + esc(snippet.after) + '</p>'
+      : '';
     return '<a class="post-card' + (featured ? ' is-featured' : '') + '" href="' + esc(postUrl(a.slug)) + '">' +
       '<div class="post-card-top">' +
         '<time class="post-card-date">' + esc(a.dateText || '未标注日期') + '</time>' +
@@ -144,6 +231,7 @@
       '</div>' +
       '<h2 class="post-card-title">' + esc(a.title) + '</h2>' +
       '<p class="post-card-summary">' + esc(a.summary) + '</p>' +
+      hitHtml +
       (tags ? '<div class="post-card-tags">' + tags + '</div>' : '') +
       (a.dir ? '<div class="post-card-path">' + esc(a.dir) + '</div>' : '') +
     '</a>';
@@ -152,7 +240,7 @@
   function renderHome(root) {
     var data = store.index;
     var site = data.site || {};
-    var filters = { tag: qs('tag'), q: '' };
+    var filters = { tag: qs('tag'), q: qs('q') };
 
     var heroHtml =
       '<section class="hero">' +
@@ -168,7 +256,7 @@
       '</section>' +
       '<section class="toolbar">' +
         '<div class="search-box">' +
-          '<input id="search-input" type="search" placeholder="搜索标题、摘要或标签…" autocomplete="off">' +
+          '<input id="search-input" type="search" placeholder="搜索标题、正文或标签…" autocomplete="off">' +
         '</div>' +
         '<div class="chips" id="tag-chips">' + tagChips(data.tags, filters.tag) + '</div>' +
       '</section>';
@@ -187,17 +275,23 @@
       if (filters.tag) {
         list = list.filter(function (a) { return a.tags.indexOf(filters.tag) >= 0; });
       }
-      if (filters.q) {
-        var q = filters.q.toLowerCase();
+      var q = filters.q.toLowerCase();
+      if (q) {
         list = list.filter(function (a) {
-          return (a.title + ' ' + a.summary + ' ' + a.tags.join(' ') + ' ' + a.slug)
-            .toLowerCase().indexOf(q) >= 0;
+          var meta = (a.title + ' ' + a.summary + ' ' + a.tags.join(' ') + ' ' + a.slug).toLowerCase();
+          if (meta.indexOf(q) >= 0) return true;
+          return bodySnippet(a, q) !== null;
         });
       }
       return list;
     }
 
     function paint(reset) {
+      // 正文索引还没下载时，先按标题/摘要出结果，下完再补上正文命中
+      if (filters.q && !store.searchText) {
+        loadSearch().then(function () { paint(false); });
+      }
+
       var list = currentList();
       if (reset) store.listLimit = pageSize;
       if (!list.length) {
@@ -205,13 +299,17 @@
         moreBtn.style.display = 'none';
         return;
       }
+      var q = filters.q.toLowerCase();
       var show = list.slice(0, store.listLimit);
-      listEl.innerHTML = show.map(function (a) { return postCard(a, !!a.pinned); }).join('');
+      listEl.innerHTML = show.map(function (a) {
+        return postCard(a, !!a.pinned, q ? bodySnippet(a, q) : null);
+      }).join('');
       moreBtn.style.display = list.length > show.length ? '' : 'none';
       moreBtn.textContent = '加载更多（还有 ' + (list.length - show.length) + ' 篇）';
     }
 
     store.listLimit = pageSize;
+    if (filters.q) searchInput.value = filters.q;
     paint(true);
 
     moreBtn.addEventListener('click', function () {
@@ -397,7 +495,9 @@
         return res.text();
       })
       .then(function (md) {
-        var result = window.LuoguMarkdown.render(md, { stripFrontMatter: true });
+        // 以 md 文件自身的地址作为基准，图片里的相对路径就按文章所在目录解析
+        var mdHref = new URL(encodePath(article.path), window.location.href).href;
+        var result = window.LuoguMarkdown.render(md, { stripFrontMatter: true, baseUrl: mdHref });
         body.innerHTML = result.html;
         renderToc(result.toc);
       })
@@ -407,6 +507,24 @@
           '<p class="empty-state-hint">请确认文件存在于 <code>' + esc(article.path) + '</code>，' +
           '并通过 HTTP 服务访问本站（不是直接双击 HTML）。</p></div>';
       });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 标题锚点：点击 # 复制这一节的链接                                    */
+  /* ------------------------------------------------------------------ */
+
+  function setupHeadingAnchors() {
+    document.addEventListener('click', function (e) {
+      var anchor = e.target.closest('.md-anchor');
+      if (!anchor) return;
+      var hash = anchor.getAttribute('href') || '';
+      if (!hash) return;
+      // 不禁用默认跳转（地址栏 hash 会跟着变），只额外复制完整链接
+      var url = window.location.origin + window.location.pathname + window.location.search + hash;
+      copyText(url).then(function (ok) {
+        toast(ok ? '本节链接已复制' : '复制失败，请手动复制地址栏');
+      });
+    });
   }
 
   /* ------------------------------------------------------------------ */
@@ -614,6 +732,7 @@
 
   function boot() {
     initTheme();
+    setupHeadingAnchors();
     setupCodeCopy();
     setupLightbox();
     setupSidebar();

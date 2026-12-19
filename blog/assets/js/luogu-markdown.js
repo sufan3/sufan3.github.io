@@ -172,11 +172,27 @@
   /* 渲染器状态                                                          */
   /* ================================================================== */
 
-  var state = null;   // { toc, usedIds, headingIndex }
+  var state = null;   // { toc, usedIds, headingIndex, baseUrl }
   var macros = null;  // 当前文档的 LaTeX 宏
 
   function resetState() {
-    state = { toc: [], usedIds: Object.create(null), headingIndex: 0 };
+    state = { toc: [], usedIds: Object.create(null), headingIndex: 0, baseUrl: '' };
+  }
+
+  /**
+   * 把 Markdown 里的相对路径按「文章自身位置」解析成绝对 URL。
+   * md 文件里写 ./img/a.png 或 ../assets/a.png，都应相对这篇 md 所在目录。
+   */
+  function resolveAssetUrl(href, base) {
+    var url = String(href || '');
+    if (!base || !url) return url;
+    // 已是绝对地址 / 协议相对 / data: 之类，原样返回
+    if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|\/|#)/i.test(url)) return url;
+    try {
+      return new URL(url, base).href;
+    } catch (err) {
+      return url;
+    }
   }
 
   /* ---------------- 标题：生成锚点 + 收集目录 ---------------- */
@@ -629,7 +645,10 @@
           if (state) {
             state.toc.push({ id: id, text: plain.trim(), depth: token.depth });
           }
-          return '<h' + token.depth + ' id="' + escapeAttr(id) + '">' + inlineHtml + '</h' + token.depth + '>';
+          return '<h' + token.depth + ' id="' + escapeAttr(id) + '">' + inlineHtml +
+            '<a class="md-anchor" href="#' + escapeAttr(id) + '"' +
+            ' title="复制本节链接" aria-label="复制本节链接">#</a>' +
+            '</h' + token.depth + '>';
         },
 
         code: function (token) {
@@ -641,7 +660,7 @@
         },
 
         image: function (token) {
-          var href = token.href || '';
+          var href = resolveAssetUrl(token.href || '', state && state.baseUrl);
           var alt = token.text || '';
           var title = token.title || '';
           var embed = bilibiliSrc(href);
@@ -708,6 +727,7 @@
     }
 
     resetState();
+    state.baseUrl = opts.baseUrl || '';
     macros = collectMathMacros(src);
 
     var instance = getMarked();

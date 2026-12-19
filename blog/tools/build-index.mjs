@@ -27,6 +27,7 @@ function loadConfig() {
     links: [],
     articlesDir: 'resources/blogs/articles',
     indexFile: 'resources/blogs/articles.json',
+    searchFile: 'resources/blogs/search.json',
     pageSize: 10
   };
   const file = path.join(ROOT, 'site.config.json');
@@ -42,6 +43,7 @@ function loadConfig() {
 const config = loadConfig();
 const ARTICLES_DIR = path.resolve(ROOT, config.articlesDir);
 const INDEX_FILE = path.resolve(ROOT, config.indexFile);
+const SEARCH_FILE = path.resolve(ROOT, config.searchFile || 'resources/blogs/search.json');
 
 /* ------------------------------------------------------------------ */
 /* 小工具                                                              */
@@ -149,6 +151,7 @@ function toPlainText(body) {
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/~~~[\s\S]*?~~~/g, ' ')
     .replace(/:::{3,}[^\n]*/g, ' ')
+    .replace(/:{3,}[a-zA-Z]*(\[[^\]\n]*\])?(\{[^}\n]*\})?/g, ' ')
     .replace(/::cute-table\S*/g, ' ')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
@@ -225,6 +228,8 @@ function build() {
 
   const files = walk(ARTICLES_DIR).sort();
   const articles = [];
+  const searchDocs = [];
+  const seenSlugs = new Map();
   let skippedDraft = 0;
 
   for (const file of files) {
@@ -282,6 +287,14 @@ function build() {
       minutes: stats.minutes,
       pinned: String(data.pinned).toLowerCase() === 'true'
     });
+
+    if (seenSlugs.has(slug)) {
+      console.warn(`[build] 警告：slug 重复 "${slug}"（${seenSlugs.get(slug)} 与 ${relFromArticles}）`);
+    }
+    seenSlugs.set(slug, relFromArticles);
+
+    // 全文搜索用的纯文本（前端按需懒加载）
+    searchDocs.push({ slug, title, text: plain });
   }
 
   articles.sort((a, b) => {
@@ -325,10 +338,18 @@ function build() {
   fs.mkdirSync(path.dirname(INDEX_FILE), { recursive: true });
   fs.writeFileSync(INDEX_FILE, JSON.stringify(index, null, 2), 'utf8');
 
+  fs.mkdirSync(path.dirname(SEARCH_FILE), { recursive: true });
+  fs.writeFileSync(
+    SEARCH_FILE,
+    JSON.stringify({ generatedAt: index.generatedAt, docs: searchDocs }),
+    'utf8'
+  );
+
   console.log(
     `[build] 扫描 ${files.length} 个 .md，生成 ${articles.length} 篇文章索引` +
     (skippedDraft ? `（跳过 ${skippedDraft} 个草稿/空文件）` : '') +
-    `\n[build] 输出：${toPosix(path.relative(ROOT, INDEX_FILE))}`
+    `\n[build] 输出：${toPosix(path.relative(ROOT, INDEX_FILE))}` +
+    `\n[build] 全文搜索：${toPosix(path.relative(ROOT, SEARCH_FILE))}`
   );
   for (const a of articles) {
     console.log(`  · ${a.dateText || '----------'}  ${a.slug}`);

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T14:27:18.052Z",
+  "generatedAt": "2026-12-19T14:35:06.568Z",
   "site": {
     "title": "sufan2的wiki站",
     "subtitle": "",
@@ -23,7 +23,7 @@
   "stats": {
     "total": 3,
     "tags": 7,
-    "words": 1113
+    "words": 1053
   },
   "tags": [
     {
@@ -74,7 +74,7 @@
       "summary": "一个平凡的MC服务器",
       "cover": "",
       "author": "sufan2",
-      "words": 192,
+      "words": 132,
       "minutes": 1,
       "pinned": true
     },
