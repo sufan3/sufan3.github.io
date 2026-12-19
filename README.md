@@ -50,6 +50,8 @@ Markdown 渲染以**洛谷主站**为准，洛谷那套扩展语法（折叠框�
 
 仓库根的 `index.html` 只是一张门户页，两个卡片分别跳到 `blog/` 和 `games/`，样式与博客同一套配色，跟随 `localStorage['sufan-blog-theme']` 的主题。
 
+wiki 站每个页面的左上角都有一个 `← sufan2` 按钮（极窄屏只留箭头），点了直接回到这张门户页；`games/` 里的返回按钮是同一套样式。
+
 小游戏站在 `games/`：`games/index.html` 是游戏列表，具体游戏放在 `games/games/` 下（目前只有 `2048.html`）。加新游戏就在列表里补一个 `<a class="item">`，指向 `games/xxx.html` 就行。
 
 2048 是单文件实现：键盘方向键 / WASD、移动端滑动、撤销一步、最高分存 `localStorage['sufan-2048-best']`、达成 2048 后可以选择继续。整个文件不依赖任何外部资源。

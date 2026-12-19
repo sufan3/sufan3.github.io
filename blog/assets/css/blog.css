@@ -139,6 +139,23 @@ button { font-family: inherit; }
   height: 62px;
 }
 
+/* 返回站点入口（sufan2 主界面） */
+.back-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 18px;
+  border-right: 1px solid var(--border);
+  color: var(--text-3);
+  font-size: 16px;
+  font-weight: 550;
+  letter-spacing: 0.1px;
+  white-space: nowrap;
+  transition: color 0.16s ease;
+}
+.back-home:hover { color: var(--brand); }
+.back-home-arrow { font-size: 21px; line-height: 1; }
+
 .brand {
   display: inline-flex;
   align-items: center;
@@ -1506,6 +1523,8 @@ body[data-page="post"] .site-header { position: sticky; }
   body { font-size: 15.5px; }
   .wrap { padding: 0 16px; }
   .header-inner { height: 56px; gap: 10px; }
+  .back-home { font-size: 15px; gap: 6px; padding-right: 12px; }
+  .back-home-arrow { font-size: 19px; }
   .site-nav a { padding: 6px 10px; font-size: 14px; }
   main { padding: 24px 0 56px; }
   .hero { padding: 20px 0 18px; }
@@ -1528,6 +1547,12 @@ body[data-page="post"] .site-header { position: sticky; }
   .site-nav a { padding: 6px 8px; }
   .hero-stats { display: flex; width: 100%; }
   .hero-stats span { flex: 1; border-right: 1px solid var(--border); }
+}
+
+/* 极窄屏：返回按钮只留箭头，给导航让位 */
+@media (max-width: 520px) {
+  .back-home-label { display: none; }
+  .back-home { padding-right: 10px; }
 }
 
 /* ---------- 打印 ---------- */
