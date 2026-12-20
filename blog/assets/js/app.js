@@ -528,6 +528,21 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* 折叠框图片图标：加载失败时退回默认徽章                              */
+  /* ------------------------------------------------------------------ */
+
+  function setupFoldIcons() {
+    // img 的 error 不冒泡，必须用捕获阶段
+    document.addEventListener('error', function (e) {
+      var img = e.target;
+      if (!img || img.tagName !== 'IMG' || !img.closest) return;
+      var icon = img.closest('.lg-fold-icon');
+      if (!icon) return;
+      icon.classList.add('is-broken');
+    }, true);
+  }
+
+  /* ------------------------------------------------------------------ */
   /* 代码复制                                                            */
   /* ------------------------------------------------------------------ */
 
@@ -733,6 +748,7 @@
   function boot() {
     initTheme();
     setupHeadingAnchors();
+    setupFoldIcons();
     setupCodeCopy();
     setupLightbox();
     setupSidebar();

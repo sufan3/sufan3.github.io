@@ -372,12 +372,100 @@
   /* ::: 容器扩展（折叠框 / 对齐 / 引言 / Tuack 表格）                     */
   /* ================================================================== */
 
-  var FOLD_DEFAULT_TITLE = { info: '提示', success: '成功', warning: '警告', error: '错误' };
+  var FOLD_DEFAULT_TITLE = { info: '提示', success: '成功', warning: '警告', error: '错误', fold: '' };
 
   var CONTAINER_NAMES = {
-    info: 'fold', success: 'fold', warning: 'fold', error: 'fold',
+    info: 'fold', success: 'fold', warning: 'fold', error: 'fold', fold: 'fold',
     align: 'align', epigraph: 'epigraph', 'cute-table': 'cute-table', 'cutetable': 'cute-table'
   };
+
+  /* ---------------- 折叠框自定义外观（本站扩展） ---------------- */
+
+  // 只给书写方便，值本身仍是普通 CSS 颜色
+  var FOLD_COLOR_PRESETS = {
+    blue: '#0e90d2', green: '#3fa34d', orange: '#e8a33d', red: '#e5484d',
+    purple: '#8b5cf6', pink: '#ec4899', cyan: '#06b6d4', teal: '#14b8a6',
+    indigo: '#6366f1', gray: '#7b8794', grey: '#7b8794', brown: '#a16207'
+  };
+
+  // #hex / rgb() / hsl() / 纯字母色名，其余一律拒绝，避免往 style 里塞东西
+  var RE_SAFE_COLOR = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$|^(?:rgb|rgba|hsl|hsla)\(\s*[0-9.,%\s/+deg-]+\)$|^[a-z]{3,20}$/i;
+
+  // 看起来像图片地址：外链 / 协议相对 / 站内绝对 / 相对路径 / 带图片扩展名
+  var RE_IMAGE_ICON = /^(?:https?:\/\/|\/\/|\/|\.{1,2}\/)|\.(?:png|jpe?g|gif|svg|webp|avif|ico)(?:[?#].*)?$/i;
+
+  function sanitizeColor(value, fallback) {
+    var v = String(value || '').trim();
+    if (!v) return fallback || '';
+    var lower = v.toLowerCase();
+    if (FOLD_COLOR_PRESETS[lower]) return FOLD_COLOR_PRESETS[lower];
+    return RE_SAFE_COLOR.test(v) ? v : (fallback || '');
+  }
+
+  /**
+   * 解析折叠框的 {…} 选项：
+   *   open | color=<颜色> | bg=<颜色> | icon=<字符|emoji|none|[图片地址]>
+   * 值可以用 [] 或 "" 包裹，这样地址/文字里带空格也不会被切开。
+   */
+  function parseFoldOptions(raw) {
+    var out = { open: false, color: '', bg: '', iconKind: 'default', iconText: '', iconSrc: '' };
+    var s = String(raw || '').trim();
+    if (!s) return out;
+
+    var i = 0;
+    while (i < s.length) {
+      while (i < s.length && /[\s,，]/.test(s[i])) i++;
+      if (i >= s.length) break;
+
+      var keyMatch = /^([A-Za-z][\w-]*)\s*=\s*/.exec(s.slice(i));
+      if (!keyMatch) {
+        // 裸词：目前只有 open
+        var word = /^[^\s,，]+/.exec(s.slice(i))[0];
+        i += word.length;
+        if (word.toLowerCase() === 'open') out.open = true;
+        continue;
+      }
+
+      var key = keyMatch[1].toLowerCase();
+      i += keyMatch[0].length;
+
+      var value = '';
+      if (s[i] === '[') {
+        var closeBr = s.indexOf(']', i + 1);
+        if (closeBr < 0) { value = s.slice(i + 1); i = s.length; }
+        else { value = s.slice(i + 1, closeBr); i = closeBr + 1; }
+      } else if (s[i] === '"' || s[i] === "'") {
+        var quote = s[i];
+        var closeQ = s.indexOf(quote, i + 1);
+        if (closeQ < 0) { value = s.slice(i + 1); i = s.length; }
+        else { value = s.slice(i + 1, closeQ); i = closeQ + 1; }
+      } else {
+        var bare = /^[^\s,，]+/.exec(s.slice(i));
+        value = bare ? bare[0] : '';
+        i += value.length;
+      }
+      value = value.trim();
+
+      if (key === 'color') {
+        out.color = sanitizeColor(value, '');
+      } else if (key === 'bg') {
+        out.bg = sanitizeColor(value, '');
+      } else if (key === 'icon') {
+        if (!value) continue;
+        if (value.toLowerCase() === 'none') {
+          out.iconKind = 'none';
+        } else if (RE_IMAGE_ICON.test(value)) {
+          out.iconKind = 'image';
+          out.iconSrc = value;
+        } else if (Array.from(value).length <= 4) {
+          out.iconKind = 'char';
+          out.iconText = value;
+        }
+        // 过长又不像地址的值忽略，回落默认图标
+      }
+    }
+    return out;
+  }
 
   var RE_CONTAINER_OPEN = /^(:{2,})\s*([A-Za-z][\w-]*)\s*(?:\[([^\]]*)\])?\s*(?:\{([^}]*)\})?\s*$/;
   var RE_CONTAINER_CLOSE = /^(:{3,})\s*$/;
@@ -446,6 +534,7 @@
         name: name,
         title: title,
         opts: opts,
+        foldOptions: kind === 'fold' ? parseFoldOptions(opts) : null,
         tokens: lexer.blockTokens(content, [])
       };
 
@@ -458,13 +547,37 @@
       var body = this.parser.parse(token.tokens);
 
       if (token.kind === 'fold') {
-        var isOpen = /(^|[\s,])open($|[\s,])/.test(token.opts);
+        var fo = token.foldOptions || parseFoldOptions(token.opts);
+        var styleDecls = [];
+        if (fo.color) styleDecls.push('--fold-color-custom:' + fo.color);
+        if (fo.bg) styleDecls.push('--fold-bg-custom:' + fo.bg);
+        var styleAttr = styleDecls.length ? ' style="' + escapeAttr(styleDecls.join(';')) + '"' : '';
+        // 自定义颜色/背景单独打标记：深色模式下要按比例提亮或压暗，不能直接用原值
+        var themeAttrs = (fo.color ? ' data-color=""' : '') + (fo.bg ? ' data-bg=""' : '');
+
         var titleHtml = token.titleTokens && token.titleTokens.length
           ? this.parser.parseInline(token.titleTokens)
           : escapeHtml(FOLD_DEFAULT_TITLE[token.name] || '');
-        return '<details class="lg-fold lg-fold-' + token.name + '"' + (isOpen ? ' open' : '') + '>' +
+
+        var iconHtml;
+        if (fo.iconKind === 'image') {
+          // 图片图标的相对路径同样按文章自身位置解析
+          var iconSrc = resolveAssetUrl(fo.iconSrc, state && state.baseUrl);
+          iconHtml = '<span class="lg-fold-icon is-image" aria-hidden="true">' +
+            '<img src="' + escapeAttr(iconSrc) + '" alt="" loading="lazy" decoding="async">' +
+          '</span>';
+        } else if (fo.iconKind === 'char') {
+          iconHtml = '<span class="lg-fold-icon is-char" aria-hidden="true">' +
+            escapeHtml(fo.iconText) + '</span>';
+        } else if (fo.iconKind === 'none') {
+          iconHtml = '';
+        } else {
+          iconHtml = '<span class="lg-fold-icon" aria-hidden="true"></span>';
+        }
+
+        return '<details class="lg-fold lg-fold-' + token.name + '"' + themeAttrs + styleAttr + (fo.open ? ' open' : '') + '>' +
           '<summary class="lg-fold-head">' +
-            '<span class="lg-fold-icon" aria-hidden="true"></span>' +
+            iconHtml +
             '<span class="lg-fold-title">' + titleHtml + '</span>' +
           '</summary>' +
           '<div class="lg-fold-body">' + body + '</div>' +

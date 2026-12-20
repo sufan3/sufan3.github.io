@@ -1352,27 +1352,36 @@ body[data-page="post"] .site-header { position: sticky; }
 
 /* ---------- 折叠框（:::info 等） ---------- */
 .lg-fold {
+  /* 自定义 color= 只覆盖 --fold-color，背景自动按它派生 */
   --fold-color: var(--fold-info);
-  --fold-bg: color-mix(in srgb, var(--fold-info) 8%, transparent);
+  --fold-bg: color-mix(in srgb, var(--fold-color) 9%, transparent);
   margin: 1.2em 0;
   border-left: 4px solid var(--fold-color);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   background: var(--fold-bg);
   overflow: hidden;
 }
+[data-theme="dark"] .lg-fold {
+  --fold-bg: color-mix(in srgb, var(--fold-color) 15%, transparent);
+}
 
-.lg-fold-success {
-  --fold-color: var(--fold-success);
-  --fold-bg: color-mix(in srgb, var(--fold-success) 9%, transparent);
+/* color= 自定义主色：浅色用原值，深色提亮一档保证对比度 */
+.lg-fold[data-color] { --fold-color: var(--fold-color-custom); }
+[data-theme="dark"] .lg-fold[data-color] {
+  --fold-color: color-mix(in oklab, var(--fold-color-custom) 72%, #ffffff);
 }
-.lg-fold-warning {
-  --fold-color: var(--fold-warning);
-  --fold-bg: color-mix(in srgb, var(--fold-warning) 10%, transparent);
+
+/* bg= 指定的背景：浅色用原值，深色按比例压暗，避免出现刺眼的亮块 */
+.lg-fold[data-bg] { --fold-bg: var(--fold-bg-custom); }
+[data-theme="dark"] .lg-fold[data-bg] {
+  --fold-bg: color-mix(in srgb, var(--fold-bg-custom) 24%, transparent);
 }
-.lg-fold-error {
-  --fold-color: var(--fold-error);
-  --fold-bg: color-mix(in srgb, var(--fold-error) 9%, transparent);
-}
+
+.lg-fold-success { --fold-color: var(--fold-success); }
+.lg-fold-warning { --fold-color: var(--fold-warning); }
+.lg-fold-error { --fold-color: var(--fold-error); }
+/* :::fold 纯自定义框，默认中性灰 */
+.lg-fold-fold { --fold-color: var(--text-3); }
 
 .lg-fold-head {
   display: flex;
@@ -1409,6 +1418,37 @@ body[data-page="post"] .site-header { position: sticky; }
 .lg-fold-success .lg-fold-icon::after { content: "✓"; font-size: 10.5px; }
 .lg-fold-warning .lg-fold-icon::after { content: "!"; }
 .lg-fold-error .lg-fold-icon::after { content: "×"; font-size: 13px; }
+
+/* 自定义图标：有内容时不再生成内置字符 */
+.lg-fold-icon:not(:empty)::after { content: none; }
+
+.lg-fold-icon.is-char {
+  background: transparent;
+  color: var(--fold-color);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.lg-fold-icon.is-image {
+  background: transparent;
+  border-radius: 4px;
+}
+.lg-fold-icon.is-image img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+/* 图片图标加载失败：退回默认徽章，不留破图 */
+.lg-fold-icon.is-broken {
+  background: var(--fold-color);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.lg-fold-icon.is-broken img { display: none; }
+.lg-fold-icon.is-broken::after { content: "?"; }
 
 .lg-fold-title {
   flex: 1;

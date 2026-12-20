@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T14:35:35.386Z",
+  "generatedAt": "2026-12-20T11:19:37.085Z",
   "site": {
     "title": "sufan2的wiki站",
     "subtitle": "",
@@ -21,17 +21,25 @@
     "pageSize": 10
   },
   "stats": {
-    "total": 3,
+    "total": 4,
     "tags": 7,
-    "words": 1053
+    "words": 1620
   },
   "tags": [
     {
-      "name": "服务器",
-      "count": 1
+      "name": "建站",
+      "count": 2
     },
     {
-      "name": "建站",
+      "name": "排版",
+      "count": 2
+    },
+    {
+      "name": "Markdown",
+      "count": 2
+    },
+    {
+      "name": "服务器",
       "count": 1
     },
     {
@@ -39,15 +47,7 @@
       "count": 1
     },
     {
-      "name": "排版",
-      "count": 1
-    },
-    {
       "name": "随笔",
-      "count": 1
-    },
-    {
-      "name": "Markdown",
       "count": 1
     },
     {
@@ -99,6 +99,29 @@
       "words": 397,
       "minutes": 1,
       "pinned": true
+    },
+    {
+      "slug": "折叠框自定义样式演示",
+      "path": "resources/blogs/articles/折叠框自定义样式演示.md",
+      "file": "折叠框自定义样式演示.md",
+      "dir": "",
+      "title": "折叠框自定义颜色与图标",
+      "date": "2026-12-20T02:20:00.000Z",
+      "dateText": "2026-12-20",
+      "updated": null,
+      "updatedText": "",
+      "year": 2026,
+      "tags": [
+        "Markdown",
+        "排版",
+        "建站"
+      ],
+      "summary": "本站扩展：:::info 这类折叠框现在能自己指定颜色、背景色和图标，图标还支持网上的图片。",
+      "cover": "",
+      "author": "",
+      "words": 567,
+      "minutes": 2,
+      "pinned": false
     },
     {
       "slug": "luogu-markdown",
